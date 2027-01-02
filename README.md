@@ -1,12 +1,72 @@
 # FinanceForecaster
 
-This is my project for the SkillMe data science internship. It currently covers weeks 1 to 3.
+This is my project for the SkillMe data science internship. It covers all four weeks.
 
-In week 1, I downloaded two years of daily stock prices for Apple (AAPL), Microsoft (MSFT) and Tesla (TSLA) and compared how their prices moved. In week 2, I checked the data for gaps and created new features, including a moving average crossover signal. In week 3, I used some of those features to try to predict Tesla's next closing price, and then checked whether the model was any better than a very simple guess. It wasn't, and I explain why below.
+In week 1, I downloaded two years of daily stock prices for Apple (AAPL), Microsoft (MSFT) and Tesla (TSLA) and compared how their prices moved. In week 2, I checked the data for gaps and created new features, including a moving average crossover signal. In week 3, I used some of those features to try to predict Tesla's next closing price, and then checked whether the model was any better than a very simple guess. It wasn't, and I explain why below. In week 4, I turned everything into a dashboard where you can pick a stock and see its trends, its signals and the model's forecast.
 
-The full analysis is in [stock_analysis.ipynb](stock_analysis.ipynb).
+![The dashboard showing Tesla](<GRAPHS/Week 4 - Dashboard.png>)
 
-## What's in the notebook
+**Not financial advice. For educational purposes only.**
+
+## Run the dashboard
+
+You need Python 3.12 or newer and an internet connection. I built and tested it with Python 3.15 on Windows.
+
+**1. Get the code**
+
+```
+git clone https://github.com/Namzoya10/FinanceForecaster.git
+cd FinanceForecaster
+```
+
+**2. Create and activate a virtual environment**
+
+On Windows (Command Prompt):
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+On Mac or Linux:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**3. Install the libraries.** This can take several minutes.
+
+```
+pip install -r requirements.txt
+```
+
+**4. Start the dashboard**
+
+```
+python -m streamlit run app.py
+```
+
+It should open in your browser. If it doesn't, go to http://localhost:8501. Press `Ctrl+C` in the terminal to stop it.
+
+The trained models are already in the `models` folder. If one won't load, run `python train_models.py` to build them again.
+
+If you see "File does not exist: app.py", your terminal is in the wrong folder. Go to the `FinanceForecaster` folder and try again.
+
+## Where everything is
+
+| File or folder | What it's for |
+|---|---|
+| `app.py` | The dashboard |
+| `style.css` and `.streamlit/` | The dashboard's colours, fonts and layout |
+| `features.py` | The week 2 features and the backtest, shared by the other files |
+| `train_models.py` | Trains a model for each stock and saves it |
+| `models/` | The saved models and their test results |
+| `data/` | The week 2 CSV files |
+| `stock_analysis.ipynb` | The analysis from weeks 1 to 3 |
+| `Finance_Forecaster_Week4.ipynb` | The work behind the dashboard |
+
+## What's in the notebooks
 
 **Week 1**
 
@@ -33,6 +93,12 @@ The full analysis is in [stock_analysis.ipynb](stock_analysis.ipynb).
 - MAE and RMSE for both
 - A chart of actual and predicted prices
 - A random forest model as an extra experiment
+
+**Week 4** (in its own notebook)
+
+- The week 3 model repeated for Microsoft and Apple
+- Model and baseline scores for all three stocks
+- A backtest of the crossover signals
 
 ## What I found in week 1
 
@@ -108,26 +174,72 @@ At first glance the chart looks pretty good, because the two lines stay close to
 
 A chart can make a model look better than it is, and the baseline is what kept me honest. Stock prices are hard to predict, and four features built from past prices weren't enough to do it here. This is only one stock and one test period, so I wouldn't read more into it than that.
 
-## How to run it
+## Week 4: the dashboard
 
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install the libraries: `pip install -r requirements.txt`
-4. Open `stock_analysis.ipynb` in VS Code or Jupyter and run all the cells.
+Choose Tesla, Microsoft or Apple and the whole page updates, colours included. You can see:
+
+- The closing price with its 20-day and 50-day averages, and a slider to zoom into a period
+- How many crossover signals there have been, and the most recent one
+- The model's prediction for the next close beside the naive baseline, with the test scores for both
+- What $1,000 would be worth if you had followed the signals or just held the stock
+
+**How the forecast works**
+
+Each stock has its own linear regression model, trained the same way as the Tesla one in week 3. When you open the dashboard, it downloads the latest prices, works out the same four features and predicts the next close. Downloads are kept for an hour so the page doesn't fetch them again on every click.
+
+If the market is open, I leave out today's price because it isn't a closing price yet. If Yahoo Finance can't be reached, the dashboard uses the prices saved in `data` and tells you so.
+
+**How the models did**
+
+These are the scores on the 91 test days, in dollars. Lower is better.
+
+| Stock | Model MAE | Naive MAE | Model RMSE | Naive RMSE |
+|---|---|---|---|---|
+| TSLA | 8.51 | **8.42** | 12.10 | 12.10 |
+| MSFT | **7.02** | 7.15 | **9.08** | 9.22 |
+| AAPL | 3.55 | **3.48** | 4.59 | **4.52** |
+
+The Microsoft model did beat the baseline, but only by about 13 cents a day. With the other two going the other way, I wouldn't call that a real edge.
+
+**What happened to the $1,000**
+
+| Stock | Followed the signals | Just held |
+|---|---|---|
+| TSLA | $1,099 | $1,639 |
+| MSFT | $926 | $1,193 |
+| AAPL | $1,317 | $1,587 |
+
+This runs from 17 March 2025, the first day with a 50-day average, to 31 December 2026. Each trade happens at the close of the day after a signal, because you can't know about a signal until the market has closed. Holding won all three times.
+
+The dashboard adds new prices as they come in, so its backtest will drift away from this table.
+
+## Known limitations
+
+- The model only sees past prices. It knows nothing about earnings, news or interest rates.
+- It mostly repeats the last price, so it reacts to big moves a day late.
+- It was trained on data up to 20 August 2026 and doesn't retrain itself. The older it gets, the less I'd trust it.
+- It gives a single number, with no range to show how unsure it is.
+- I only tested it on three large US companies over 91 days.
+- The backtest leaves out fees, taxes and interest on cash.
+- Yahoo Finance data can be delayed or corrected later.
+
+## Running the notebooks
+
+Follow the first three setup steps above, then open either notebook in VS Code or Jupyter and run all the cells.
 
 The dates are fixed, so you should get the same results as me, give or take tiny differences if Yahoo Finance adjusts its old prices.
 
-You need an internet connection. If the download comes back empty, wait a minute and run it again.
+If the download comes back empty, wait a minute and run it again.
 
-**Built with:** Python, yfinance, Pandas, NumPy, Matplotlib, scikit-learn and Jupyter Notebook
+**Built with:** Python, yfinance, Pandas, NumPy, Matplotlib, scikit-learn, Plotly, Streamlit and Jupyter Notebook
 
 ## Not financial advice
 
-This is a learning project based on past prices. The week 3 model is for learning only and should not be used to trade. Nothing here is a recommendation to buy or sell anything.
+This is a learning project based on past prices. The models are for learning only and should not be used to trade. Nothing here is a recommendation to buy or sell anything.
 
 ## Internship
 
-This project was built during the remote [data science internship](https://www.skill-me-intern.in/internships/data-science?utm_source=github&utm_medium=readme&utm_campaign=project_readme) at [SkillMe](https://www.skill-me-intern.in/?utm_source=github&utm_medium=readme). Weeks 1 and 2 have been reviewed and approved by the SkillMe team.
+This project was built during the remote [data science internship](https://www.skill-me-intern.in/internships/data-science?utm_source=github&utm_medium=readme&utm_campaign=project_readme) at [SkillMe](https://www.skill-me-intern.in/?utm_source=github&utm_medium=readme). Weeks 1 to 3 have been reviewed and approved by the SkillMe team.
 
 [![SkillMe data science internship](https://img.shields.io/static/v1?label=SkillMe&message=data%20science%20internship&color=4f46e5)](https://www.skill-me-intern.in/portfolio.html?student_id=4369)
 

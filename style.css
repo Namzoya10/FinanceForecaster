@@ -1,0 +1,77 @@
+/* app.py sets --field, --glow, --tint and --on-field for the chosen stock. */
+
+.stApp { background: var(--tint); transition: background .35s; }
+header[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 1240px; padding: 0 32px 72px; overflow: visible; }
+.stMarkdown p, .stMarkdown li { font-size: 1.06rem; line-height: 1.5; }
+.stMain .stMarkdown p { max-width: 78ch; }
+.stApp h2 {
+  font-stretch: 125%; font-weight: 800; font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  letter-spacing: -.02em; line-height: 1.05; padding: 0 0 .5rem;
+}
+
+/* Colour runs to both edges of the window */
+.st-key-hero, .st-key-notice { position: relative; isolation: isolate; }
+.st-key-hero::before, .st-key-notice::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 calc((100% - 100vw) / 2);
+}
+.stApp, .stMain { overflow-x: clip; }
+
+/* Top of the page */
+.st-key-hero { padding: 56px 0 30px; color: var(--on-field); }
+.st-key-hero::before { background: var(--field); transition: background .35s; }
+.st-key-hero h1 {
+  color: var(--on-field); font-stretch: 125%; font-weight: 800;
+  font-size: 1.7rem; letter-spacing: -.02em; padding: 0;
+}
+.st-key-hero p { color: var(--on-field); }
+.st-key-hero [data-baseweb="select"] > div, .st-key-hero [data-testid="stSelectbox"] [role="group"] {
+  background: #FFFFFF; border: 0; min-height: 52px; font-weight: 700;
+}
+.board { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 40px; flex-wrap: wrap; }
+/* The second copy trails behind the first, like the forecast trails the price */
+.board .ticker {
+  font-family: Anybody, sans-serif; font-stretch: 150%; font-weight: 900;
+  font-size: clamp(4.2rem, 13.2vw, 11.2rem); line-height: .8; letter-spacing: -.045em;
+  color: var(--glow); text-shadow: .055em .055em 0 var(--shade); padding: .06em 0 .1em;
+}
+.board .last { text-align: right; padding-bottom: .6rem; }
+.board .price { font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.board .change { font-size: 1.15rem; font-weight: 600; margin-top: .5rem; }
+
+/* Disclaimer */
+.st-key-notice { padding: 18px 0; margin-top: -1rem; }
+.st-key-notice [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+.st-key-notice::before { background: #17131F; }
+.stMain .st-key-notice p { color: #FFFFFF; font-size: 1.12rem; margin: 0; max-width: none; }
+
+.st-key-prices, .st-key-forecast, .st-key-backtest, .st-key-limits { padding-top: 52px; }
+
+/* Metrics */
+[data-testid="stMetricLabel"] p, [data-testid="stMetricDelta"] p { font-size: 1rem; font-weight: 600; }
+[data-testid="stMetricValue"] { font-weight: 700; letter-spacing: -.025em; font-size: 2.1rem; }
+[data-testid="stMetricValue"] p { font-size: inherit; line-height: inherit; }
+[data-testid="stMetricDelta"], [data-testid="stMetricDelta"] * { background: transparent; color: #4B4658; padding-left: 0; }
+[data-testid="stExpander"] details { background: #FFFFFF; border: 0; }
+.stPlotlyChart { background: #FFFFFF; }
+
+/* Scoreboard: two blocks meeting in the middle */
+.st-key-score [data-testid="stHorizontalBlock"]:has(.st-key-side_model) { gap: 0; align-items: stretch; }
+.st-key-side_model, .st-key-side_naive { padding: 28px 30px 30px; height: 100%; }
+.st-key-side_model { background: var(--field); }
+.st-key-side_naive { background: var(--glow); }
+.st-key-side_model, .st-key-side_model * { color: var(--on-field) !important; }
+.st-key-side_naive, .st-key-side_naive * { color: #17131F !important; }
+.st-key-side_model h3, .st-key-side_naive h3 { font-family: inherit; font-size: 1.3rem; font-weight: 700; padding: 0; }
+.st-key-big_model [data-testid="stMetricValue"], .st-key-big_naive [data-testid="stMetricValue"] {
+  font-size: clamp(3rem, 6.6vw, 5.6rem); line-height: 1; letter-spacing: -.045em; height: auto;
+}
+.verdict { font-size: clamp(1.2rem, 2vw, 1.5rem) !important; font-weight: 600; line-height: 1.35 !important; max-width: 46ch; margin: 0; }
+
+@media (max-width: 640px) {
+  .block-container { padding: 0 16px 48px; }
+  .st-key-hero h1 { font-size: 1.45rem; }
+  .board .last { text-align: left; }
+  .st-key-side_model, .st-key-side_naive { padding: 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .stApp, .st-key-hero::before { transition: none; } }

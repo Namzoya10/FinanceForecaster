@@ -4,4 +4,7 @@ numpy
 matplotlib
 jupyter
 ipykernel
-scikit-learn
+scikit-learn==1.10.0
+joblib
+plotly
+streamlit>=1.57
