@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#17131F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F0F4"
+textColor = "#17131F"
+baseRadius = "none"
+font = "'Familjen Grotesk':https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap"
+headingFont = "Anybody:https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
